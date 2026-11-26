@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Parent Connect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    @property --bg {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: #5c2342
+    }
+
+    :root {
+      --ink: #1d1822;
+      --cream: #f4e6d3;
+      --tan: #d9a578;
+      --burg: #6a2a4b;
+      --char: #2e3144;
+      --glow: #ff9a5c;
+      --bg: #5c2342;
+      transition: --bg .7s
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #1d1822;
+      font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+      color: var(--cream);
+      -webkit-font-smoothing: antialiased
+    }
+
+    .stage {
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(75% 42% at 50% 112%, rgba(255, 154, 92, .34), transparent 70%), linear-gradient(165deg, var(--bg), color-mix(in srgb, var(--bg) 62%, #000))
+    }
+
+    .hd,
+    .prog,
+    .q,
+    .ft {
+      position: relative;
+      z-index: 2
+    }
+
+    .c {
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 1s cubic-bezier(.2, .8, .2, 1);
+      box-shadow: 0 36px 70px -18px rgba(0, 0, 0, .65), 0 -6px 38px -8px rgba(255, 150, 90, .38)
+    }
+
+    .c::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 2px, transparent 2px 4px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, .10) 0 2px, transparent 2px 4px)
+    }
+
+    .c1 {
+      width: 74vmin;
+      height: 74vmin;
+      background: #6a2a4b
+    }
+
+    .c2 {
+      width: 50vmin;
+      height: 50vmin;
+      background: #343749
+    }
+
+    .c3 {
+      width: 34vmin;
+      height: 34vmin;
+      background: #d9a578;
+      opacity: .9
+    }
+
+    @media (max-width:700px) {
+      .c {
+        opacity: .55
+      }
+
+      .c3 {
+        display: none
+      }
+    }
+
+    .hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px clamp(18px, 4vw, 48px) 14px
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -.03em
+    }
+
+    .logo i {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--tan);
+      position: relative;
+      box-shadow: 0 0 18px rgba(255, 154, 92, .55)
+    }
+
+    .logo i::after {
+      content: "";
+      position: absolute;
+      inset: 8px 6px 8px 9px;
+      border-radius: 50%;
+      background: var(--burg)
+    }
+
+    .saved {
+      border: 1.5px solid rgba(244, 230, 211, .35);
+      background: rgba(244, 230, 211, .08);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--cream);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: .15s
+    }
+
+    .saved:hover {
+      background: rgba(244, 230, 211, .16);
+      border-color: var(--tan)
+    }
+
+    .saved b {
+      background: var(--tan);
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 1px 8px;
+      margin-left: 6px;
+      font-size: 12px
+    }
+
+    .prog {
+      display: flex;
+      gap: 6px;
+      padding: 0 clamp(18px, 4vw, 48px)
+    }
+
+    .prog i {
+      flex: 1;
+      height: 6px;
+      border-radius: 9px;
+      background: rgba(244, 230, 211, .18);
+      transition: .3s
+    }
+
+    .prog i.on {
+      background: var(--tan);
+      box-shadow: 0 0 12px rgba(255, 154, 92, .6)
+    }
+
+    .q {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: clamp(22px, 5vw, 56px) clamp(18px, 4vw, 48px)
+    }
+
+    .in {
+      animation: up .5s cubic-bezier(.2, .8, .2, 1) both
+    }
+
+    @keyframes up {
+      from {
+        opacity: 0;
+        transform: translateY(26px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .num {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 12px
+    }
+
+    .num span {
+      background: var(--tan);
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 3px 12px;
+      font-size: 13px
+    }
+
+    .t {
+      font-size: clamp(2.1rem, 6vw, 4.4rem);
+      line-height: 1.02;
+      letter-spacing: -.045em;
+      font-weight: 700;
+      margin: 0 0 10px;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, .35)
+    }
+
+    .s {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      margin: 0 0 28px;
+      opacity: .78;
+      max-width: 640px
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px
+    }
+
+    .opts.sm {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr))
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font: inherit;
+      color: var(--cream);
+      background: linear-gradient(160deg, rgba(244, 230, 211, .13), rgba(244, 230, 211, .05));
+      border: 1.5px solid rgba(244, 230, 211, .22);
+      border-radius: 20px;
+      padding: 15px 17px;
+      cursor: pointer;
+      box-shadow: 0 14px 24px -12px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .08);
+      backdrop-filter: blur(6px);
+      transition: .18s
+    }
+
+    .opt:hover {
+      transform: translateY(-3px);
+      border-color: var(--tan);
+      box-shadow: 0 20px 30px -14px rgba(0, 0, 0, .65), 0 0 22px -4px rgba(255, 154, 92, .45)
+    }
+
+    .opt i {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid rgba(244, 230, 211, .5);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 13px
+    }
+
+    .opt b {
+      display: block;
+      font-size: 17px;
+      letter-spacing: -.02em
+    }
+
+    .opt small {
+      display: block;
+      opacity: .7;
+      font-size: 13px;
+      line-height: 1.3;
+      margin-top: 1px
+    }
+
+    .opt.on {
+      background: linear-gradient(160deg, #e6b98c, var(--tan));
+      color: var(--ink);
+      border-color: #f3c79c;
+      box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .65), 0 0 0 3px rgba(255, 154, 92, .45), 0 0 28px rgba(255, 154, 92, .5)
+    }
+
+    .opt.on i {
+      background: var(--ink);
+      color: var(--tan);
+      border-color: var(--ink)
+    }
+
+    .gl {
+      font-weight: 700;
+      font-size: 14px;
+      margin: 6px 0 10px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--tan)
+    }
+
+    .fl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 30px
+    }
+
+    @media (max-width:640px) {
+      .fl {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .fld label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 18px 0 0;
+      color: var(--tan)
+    }
+
+    .big {
+      width: 100%;
+      border: 0;
+      border-bottom: 2px solid rgba(244, 230, 211, .45);
+      background: transparent;
+      font: inherit;
+      font-size: clamp(1.4rem, 3.2vw, 2.3rem);
+      font-weight: 500;
+      padding: 8px 0;
+      outline: none;
+      color: var(--cream);
+      border-radius: 0;
+      transition: .2s
+    }
+
+    .big:focus {
+      border-bottom-color: var(--tan);
+      box-shadow: 0 10px 18px -14px rgba(255, 154, 92, .9)
+    }
+
+    .big::placeholder {
+      color: var(--cream);
+      opacity: .3
+    }
+
+    textarea.big {
+      resize: none;
+      min-height: 150px;
+      line-height: 1.3
+    }
+
+    .lnk {
+      border: 0;
+      background: none;
+      color: var(--tan);
+      font: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+      margin-top: 12px;
+      font-size: 15px
+    }
+
+    .vm {
+      min-height: 26px;
+      margin: 14px 0 0;
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffc79c
+    }
+
+    .ft {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px clamp(18px, 4vw, 48px) calc(18px + env(safe-area-inset-bottom, 0px))
+    }
+
+    .bk {
+      width: 56px;
+      height: 56px;
+      border: 1.5px solid rgba(244, 230, 211, .35);
+      border-radius: 50%;
+      background: rgba(244, 230, 211, .08);
+      font: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--cream);
+      backdrop-filter: blur(8px);
+      transition: .15s
+    }
+
+    .bk:hover:not(:disabled) {
+      border-color: var(--tan);
+      background: rgba(244, 230, 211, .16)
+    }
+
+    .bk:disabled {
+      opacity: .3;
+      cursor: default
+    }
+
+    .ok {
+      height: 56px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(160deg, #e6b98c, var(--tan));
+      color: var(--ink);
+      font: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      padding: 0 32px;
+      cursor: pointer;
+      box-shadow: 0 14px 26px -10px rgba(0, 0, 0, .7), 0 0 26px rgba(255, 154, 92, .45);
+      transition: .15s
+    }
+
+    .ok:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px -10px rgba(0, 0, 0, .7), 0 0 34px rgba(255, 154, 92, .65)
+    }
+
+    .ok:active {
+      transform: scale(.98)
+    }
+
+    .hint {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: .6
+    }
+
+    .hint kbd {
+      border: 1.5px solid rgba(244, 230, 211, .5);
+      border-radius: 6px;
+      padding: 0 6px;
+      font: inherit
+    }
+
+    @media (max-width:640px) {
+      .hint {
+        display: none
+      }
+
+      .ok {
+        flex: 1
+      }
+    }
+
+    .shake {
+      animation: sh .35s
+    }
+
+    @keyframes sh {
+
+      20%,
+      60% {
+        transform: translateX(-8px)
+      }
+
+      40%,
+      80% {
+        transform: translateX(8px)
+      }
+    }
+
+    .dots {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0
+    }
+
+    .dots i {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--tan);
+      box-shadow: 0 0 16px rgba(255, 154, 92, .7);
+      animation: bn 1s infinite
+    }
+
+    .dots i:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .dots i:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    @keyframes bn {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(.55);
+        opacity: .4
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .chip {
+      display: inline-block;
+      border: 1.5px solid rgba(244, 230, 211, .4);
+      background: rgba(244, 230, 211, .1);
+      border-radius: 99px;
+      padding: 3px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      margin: 0 6px 14px 0
+    }
+
+    .note {
+      background: linear-gradient(170deg, #f8ecdc, var(--cream));
+      color: #2a2028;
+      border-radius: 22px;
+      padding: clamp(18px, 3vw, 30px);
+      box-shadow: 0 30px 50px -22px rgba(0, 0, 0, .75), 0 0 40px -6px rgba(255, 154, 92, .35);
+      position: relative;
+      transform: rotate(-.5deg);
+      margin: 6px 0 26px;
+      max-width: 760px;
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      line-height: 1.65;
+      background-image: repeating-linear-gradient(45deg, rgba(106, 42, 75, .025) 0 2px, transparent 2px 4px)
+    }
+
+    .note::before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      width: 110px;
+      height: 28px;
+      margin-left: -55px;
+      background: var(--burg);
+      opacity: .92;
+      border-radius: 6px;
+      transform: rotate(2.5deg);
+      box-shadow: 0 6px 12px -4px rgba(0, 0, 0, .5)
+    }
+
+    .note .sj {
+      font-weight: 700;
+      font-size: 1.15em;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed rgba(106, 42, 75, .4);
+      outline: none
+    }
+
+    .note .m {
+      white-space: pre-wrap;
+      word-break: break-word;
+      outline: none
+    }
+
+    .note [contenteditable]:focus {
+      background: rgba(217, 165, 120, .35);
+      border-radius: 6px
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .b {
+      font: inherit;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      border: 1.5px solid rgba(244, 230, 211, .4);
+      background: rgba(244, 230, 211, .1);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 12px 22px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 20px -10px rgba(0, 0, 0, .6);
+      transition: .15s
+    }
+
+    .b:hover {
+      transform: translateY(-2px);
+      border-color: var(--tan);
+      background: rgba(244, 230, 211, .18)
+    }
+
+    .b.d {
+      background: linear-gradient(160deg, #e6b98c, var(--tan));
+      color: var(--ink);
+      border-color: transparent;
+      box-shadow: 0 12px 22px -10px rgba(0, 0, 0, .7), 0 0 22px rgba(255, 154, 92, .4)
+    }
+
+    .tip {
+      font-weight: 600;
+      opacity: .65;
+      margin-top: 18px;
+      font-size: 14px
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      background: linear-gradient(170deg, #2e3144, #241f2e);
+      border-left: 1.5px solid rgba(244, 230, 211, .25);
+      transform: translateX(105%);
+      transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -30px 0 60px -20px rgba(0, 0, 0, .7)
+    }
+
+    .drawer.open {
+      transform: none
+    }
+
+    .dh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1.5px solid rgba(244, 230, 211, .18);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -.03em
+    }
+
+    .dh button {
+      border: 1.5px solid rgba(244, 230, 211, .35);
+      background: rgba(244, 230, 211, .08);
+      color: var(--cream);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer
+    }
+
+    .dl {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 18px
+    }
+
+    .li {
+      display: flex;
+      border: 1.5px solid rgba(244, 230, 211, .2);
+      border-radius: 18px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: rgba(244, 230, 211, .06)
+    }
+
+    .li>button:first-child {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      border: 0;
+      background: none;
+      font: inherit;
+      padding: 12px 14px;
+      cursor: pointer;
+      color: var(--cream)
+    }
+
+    .li>button:first-child:hover {
+      background: rgba(217, 165, 120, .16)
+    }
+
+    .li b {
+      display: block;
+      font-size: 15px
+    }
+
+    .li small {
+      display: block;
+      opacity: .65;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .li .x {
+      border: 0;
+      border-left: 1.5px solid rgba(244, 230, 211, .2);
+      background: none;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--cream)
+    }
+
+    .li .x:hover {
+      background: rgba(255, 120, 100, .3)
+    }
+
+    .none {
+      opacity: .6;
+      text-align: center;
+      padding: 30px 10px;
+      font-weight: 600
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 14, .6);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: .3s
+    }
+
+    .scrim.on {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%);
+      background: var(--tan);
+      color: var(--ink);
+      padding: 12px 22px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 15px;
+      z-index: 99;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .7), 0 0 24px rgba(255, 154, 92, .5)
+    }
+
+    [dir=rtl] {
+      text-align: right
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage" id="stage">
+    <div class="c c1"></div>
+    <div class="c c2"></div>
+    <div class="c c3"></div>
+    <header class="hd">
+      <div class="logo"><i></i>Parent Connect</div><button class="saved" data-a="log">Saved <b id="cnt">0</b></button>
+    </header>
+    <div class="prog" id="prog"></div>
+    <main class="q" id="q"></main>
+    <footer class="ft" id="ft"><button class="bk" id="bk" data-a="back" aria-label="Back">←</button><button class="ok"
+        id="ok" data-a="next">OK</button><span class="hint" id="hint"></span></footer>
+  </div>
+  <div class="scrim" id="scrim" data-a="close"></div>
+  <aside class="drawer" id="drawer">
+    <div class="dh">Saved messages<button data-a="close" aria-label="Close">✕</button></div>
+    <div class="dl" id="dl"></div>
+  </aside>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => {const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML;};
+    function toast(m) {const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200);}
+    const SC = [['progress', 'Progress update', 'How a student is doing', 'Marks in Math went from 80% to 55% over the last two tests. A little daily practice at home would help.'],
+    ['praise', 'Good news', 'Celebrate their effort', 'Improved a lot in reading this month and always helps classmates. We are very proud of the effort.'],
+    ['absent', 'Absence concern', 'Attendance is irregular', 'Absent 4 days this week without notice. Missed lessons on fractions that need to be caught up.'],
+    ['behaviour', 'Behaviour note', 'Raise it kindly', 'Has been talking during lessons and distracting others over the last week. Wants to discuss how we can help together.'],
+    ['homework', 'Homework reminder', 'Work is missing', 'Science homework has not been submitted for the last three days. Please check the diary and help finish it.'],
+    ['meeting', 'Meeting request', 'Invite them to talk', 'Would like to meet on Saturday at 10 AM at school to discuss progress. 15 minutes is enough.'],
+    ['event', 'Event or notice', 'Trip, holiday, exams', 'School will be closed on Friday for a public holiday. Mid-term exams start on Monday 8 December.'],
+    ['fee', 'Fee reminder', 'A polite nudge', 'This month fee is still pending. Please pay by the 10th. Contact the office if there is any difficulty.'],
+    ['custom', 'Something else', 'Say it your way', '']];
+    let st = {type: '', student: '', parent: '', cls: '', phone: '', details: '', tone: 'Warm', channel: 'WhatsApp', length: 'Standard', lang: 'English', teacher: '', school: ''};
+    let step = 0, mode = 'wizard', cur = null, log = [];
+    try {Object.assign(st, JSON.parse(localStorage.getItem('pc_profile') || '{}'));} catch (e) { }
+    function loadLog() {try {log = JSON.parse(localStorage.getItem('pc_log') || '[]');} catch (e) {log = [];} if (!Array.isArray(log)) log = []; $('cnt').textContent = log.length;}
+    function saveLog() {try {localStorage.setItem('pc_log', JSON.stringify(log)); $('cnt').textContent = log.length; return true;} catch (e) {toast('Could not save in this browser.'); return false;} }
+    function saveProfile() {try {localStorage.setItem('pc_profile', JSON.stringify({teacher: st.teacher, school: st.school, tone: st.tone, channel: st.channel, length: st.length, lang: st.lang}));} catch (e) { } }
+
+    const choice = (k, list, cls = '') => `<div class="opts ${cls}" data-k="${k}">${list.map(([v, t, d], j) => `<button type="button" class="opt ${st[k] === v ? 'on' : ''}" data-v="${esc(v)}"><i>${'ABCDEFGHI'[j]}</i><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>`;
+    const fld = (l, k, ph, extra = '') => `<div class="fld"><label>${l}</label><input class="big" data-k="${k}" placeholder="${ph}" value="${esc(st[k])}" autocomplete="off" ${extra}></div>`;
+    const STEPS = [
+      {bg: '#5c2342', t: 'What is your message about?', s: 'Pick one. I will take it from there.', r: () => choice('type', SC.map(x => [x[0], x[1], x[2]]))},
+      {bg: '#2b2e3f', t: 'Who is it about?', s: 'Names stay in your browser and are never sent to the AI.', r: () => `<div class="fl">${fld('Student name', 'student', 'e.g. Ayesha')}${fld('Parent name (optional)', 'parent', 'e.g. Mr. Khan')}${fld('Class', 'cls', 'e.g. Class 6')}</div>`},
+      {bg: '#3f2242', t: 'What do you want to say?', s: 'Write the key facts. Short and simple is perfect.', r: () => `<textarea class="big" data-k="details" maxlength="600" placeholder="Type here…">${esc(st.details)}</textarea><button type="button" class="lnk" data-a="example">Show me an example</button>`},
+      {bg: '#6a2a4b', t: 'How should it sound?', s: 'You can always edit the words later.', r: () => `<p class="gl">Tone</p>${choice('tone', [['Warm', 'Warm'], ['Professional', 'Professional'], ['Firm but kind', 'Firm but kind']], 'sm')}<p class="gl">Length</p>${choice('length', [['Short', 'Short'], ['Standard', 'Standard']], 'sm')}`},
+      {bg: '#2e3144', t: 'Where will you send it?', s: 'The message is shaped to fit.', r: () => `<p class="gl">Send it as</p>${choice('channel', [['WhatsApp', 'WhatsApp'], ['Email', 'Email'], ['SMS', 'SMS'], ['Formal letter', 'Formal letter']], 'sm')}<p class="gl">Language</p>${choice('lang', [['English', 'English'], ['Urdu', 'اردو'], ['Roman Urdu', 'Roman Urdu']], 'sm')}`},
+      {bg: '#4d2140', t: 'Sign it, and you are done.', s: 'Saved on this device so you only type it once.', r: () => `<div class="fl">${fld('Your name', 'teacher', 'e.g. Ms. Faria')}${fld('School name', 'school', 'e.g. City School')}${fld('Parent phone (optional, for WhatsApp)', 'phone', 'e.g. 0300 1234567', 'inputmode="tel"')}</div>`}
+    ];
+    const POS = [[[-16, -20], [68, 60], [84, -6]], [[60, -24], [-12, 56], [42, 82]], [[-20, 50], [64, -14], [78, 58]], [[56, 38], [-16, -18], [18, 76]], [[-18, -14], [72, 50], [58, -18]], [[64, -18], [-14, 44], [30, 78]], [[-14, 58], [66, -12], [80, 46]]];
+    function stage(bg, i = 0) {document.documentElement.style.setProperty('--bg', bg); const P = POS[i % POS.length]; document.querySelectorAll('.c').forEach((el, j) => {el.style.transform = `translate(${P[j][0]}vw,${P[j][1]}vh)`;});}
+    function showStep(i) {
+      mode = 'wizard'; step = i; const S = STEPS[i]; stage(S.bg, i);
+      $('prog').innerHTML = STEPS.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
+      $('q').innerHTML = `<div class="in"><div class="num"><span>${i + 1} / ${STEPS.length}</span></div><h1 class="t">${S.t}</h1><p class="s">${S.s}</p>${S.r()}<p class="vm" id="vm"></p></div>`;
+      $('ft').style.display = ''; $('bk').disabled = i === 0; $('ok').textContent = i === STEPS.length - 1 ? 'Write my message  ✨' : 'OK  ✓';
+      $('hint').innerHTML = i === 2 ? 'press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>' : 'press <kbd>Enter ↵</kbd>';
+      const f = $('q').querySelector('.big'); if (f && innerWidth > 700) setTimeout(() => f.focus(), 60);
+    }
+    function invalid(msg) {const v = $('vm'); if (v) v.textContent = msg; const c = $('q').firstElementChild; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');}
+    function next() {
+      if (step === 0 && !st.type) return invalid('Please pick one of the options.');
+      if (step === 2 && st.details.trim().length < 10) return invalid('Add a few more words so I know what to say.');
+      if (step < STEPS.length - 1) showStep(step + 1); else generate();
+    }
+    function back() {if (mode === 'result') {showStep(STEPS.length - 1); return;} if (step > 0) showStep(step - 1);}
+
+    const today = () => new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+    const fill = t => String(t).replace(/\[Parent Name\]/g, st.parent.trim() || 'Parent').replace(/\[Student Name\]/g, st.student.trim() || 'your child').replace(/\[Teacher Name\]/g, st.teacher.trim() || '[Your Name]').replace(/\[School Name\]/g, st.school.trim() || '[School Name]').replace(/\[Date\]/g, today());
+    async function generate() {
+      mode = 'loading'; stage('#3f2242', 6); $('prog').innerHTML = STEPS.map(() => '<i class="on"></i>').join(''); $('ft').style.display = 'none';
+      $('q').innerHTML = `<div class="in"><h1 class="t">Writing a kind message…</h1><div class="dots"><i></i><i></i><i></i></div><p class="s">This takes a few seconds.</p></div>`;
+      try {
+        const r = await fetch('/api/message', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type: st.type, cls: st.cls.trim(), details: st.details.trim(), tone: st.tone, channel: st.channel, length: st.length, lang: st.lang})});
+        let d = {}; try {d = await r.json();} catch (_) { } if (!r.ok) throw new Error(d.error || 'Server error (' + r.status + ').');
+        cur = {type: st.type, channel: st.channel, lang: st.lang, parent: st.parent.trim(), student: st.student.trim(), subject: fill(d.subject || ''), message: fill(d.message)};
+        showResult();
+      } catch (err) {
+        mode = 'error'; stage('#6a2a4b', 3);
+        $('q').innerHTML = `<div class="in"><h1 class="t">Oops, that did not work.</h1><p class="s">${esc(err.message || 'Something went wrong.')}</p><div class="row"><button class="b d" data-a="retry">Try again</button><button class="b" data-a="edit">Go back and edit</button></div></div>`;
+      }
+    }
+    function showResult() {
+      mode = 'result'; stage('#2b2e3f', 6); const rtl = cur.lang === 'Urdu', dir = rtl ? ' dir="rtl"' : '';
+      $('ft').style.display = 'none';
+      const typeName = SC.find(s => s[0] === cur.type)?.[1] || 'Message';
+      $('q').innerHTML = `<div class="in"><h1 class="t">Here you go.</h1><p class="s">Tap the message to edit it. Then send it your way.</p>
+  <div><span class="chip">${esc(typeName)}</span><span class="chip">${esc(cur.channel)}</span></div>
+  <div class="note"${dir}>${cur.channel === 'Email' ? `<div class="sj" id="subj" contenteditable="true">${esc(cur.subject)}</div>` : ''}<div class="m" id="msg" contenteditable="true">${esc(cur.message)}</div></div>
+  <div class="row"><button class="b d" data-a="copy">Copy</button>${cur.channel === 'Email' ? '<button class="b" data-a="mail">Open in email</button>' : '<button class="b" data-a="wa">Send on WhatsApp</button>'}<button class="b" data-a="save">Save</button><button class="b" data-a="retry">Try again</button><button class="b" data-a="again">New message</button></div>
+  <p class="tip">Not quite right? Press “Try again”, or go back and change the tone.</p></div>`;
+      $('prog').innerHTML = STEPS.map(() => '<i class="on"></i>').join(''); window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    const tx = el => String(el.innerText !== undefined ? el.innerText : el.textContent).trim();
+    function current() {const m = $('msg'), s = $('subj'); return {subject: s ? tx(s) : '', message: m ? tx(m) : ''};}
+    function waLink(text) {let p = (st.phone || '').replace(/[^\d+]/g, '').replace(/^\+/, ''); if (p.startsWith('00')) p = p.slice(2); else if (p.startsWith('0')) p = '92' + p.slice(1); return 'https://wa.me/' + (p.length >= 8 ? p : '') + '?text=' + encodeURIComponent(text);}
+    function renderLog() {
+      $('dl').innerHTML = log.length ? log.map(r => `<div class="li"><button data-a="openLog" data-id="${r.id}"><b>${esc(SC.find(s => s[0] === r.type)?.[1] || 'Message')}${r.student ? ' · ' + esc(r.student) : ''}</b><small>${esc(r.channel)} · ${esc(r.date)} · ${esc(r.message.slice(0, 60))}</small></button><button class="x" data-a="delLog" data-id="${r.id}" title="Delete">✕</button></div>`).join('') : '<div class="none">Saved messages will appear here.</div>';
+    }
+    function drawer(open) {$('drawer').classList.toggle('open', open); $('scrim').classList.toggle('on', open); if (open) renderLog();}
+
+    document.addEventListener('input', e => {const k = e.target.dataset?.k; if (!k || e.target.classList.contains('opt')) return; st[k] = e.target.value; if (k === 'teacher' || k === 'school') saveProfile(); const v = $('vm'); if (v) v.textContent = '';});
+    document.addEventListener('keydown', e => {
+      if (mode !== 'wizard' || $('drawer').classList.contains('open')) return;
+      const ta = e.target.tagName === 'TEXTAREA';
+      if (e.key === 'Enter' && (!ta || e.ctrlKey || e.metaKey)) {e.preventDefault(); next(); return;}
+      if (step === 0 && !/INPUT|TEXTAREA/.test(e.target.tagName)) {const j = 'abcdefghi'.indexOf(e.key.toLowerCase()); if (j >= 0 && j < SC.length && e.key.length === 1) {st.type = SC[j][0]; showStep(0); setTimeout(next, 220);} }
+    });
+    document.addEventListener('click', async e => {
+      const op = e.target.closest('.opts .opt');
+      if (op && mode === 'wizard') {const g = op.parentElement; st[g.dataset.k] = op.dataset.v; g.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === op)); saveProfile(); const v = $('vm'); if (v) v.textContent = ''; if (step === 0) setTimeout(next, 260); return;}
+      const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+      if (a === 'next') next();
+      else if (a === 'back') back();
+      else if (a === 'example') {const ex = SC.find(s => s[0] === st.type)?.[3] || ''; if (ex) {st.details = ex; document.querySelector('[data-k=details]').value = ex;} else toast('Write your own facts for this one.');}
+      else if (a === 'log') drawer(true);
+      else if (a === 'close') drawer(false);
+      else if (a === 'retry') generate();
+      else if (a === 'edit') showStep(STEPS.length - 1);
+      else if (a === 'again') {st.details = ''; st.student = ''; st.parent = ''; st.cls = ''; st.type = ''; cur = null; showStep(0);}
+      else if (a === 'copy') {const c = current(); const t = (cur.channel === 'Email' && c.subject ? 'Subject: ' + c.subject + '\n\n' : '') + c.message; try {await navigator.clipboard.writeText(t); toast('Copied!');} catch (_) {toast('Could not copy. Select the text and copy it.');} }
+      else if (a === 'wa') window.open(waLink(current().message), '_blank', 'noopener');
+      else if (a === 'mail') {const c = current(); window.location.href = 'mailto:?subject=' + encodeURIComponent(c.subject) + '&body=' + encodeURIComponent(c.message);}
+      else if (a === 'save') {const c = current(); log.unshift({id: Math.random().toString(36).slice(2, 9), type: cur.type, channel: cur.channel, lang: cur.lang, parent: cur.parent, student: cur.student, subject: c.subject, message: c.message, date: new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}); log = log.slice(0, 40); if (saveLog()) toast('Saved!');}
+      else if (a === 'openLog') {const r = log.find(x => x.id === b.dataset.id); if (r) {cur = {...r}; drawer(false); showResult();} }
+      else if (a === 'delLog') {log = log.filter(x => x.id !== b.dataset.id); saveLog(); renderLog();}
+    });
+    loadLog(); showStep(0);
+  </script>
+</body>
+
+</html>
