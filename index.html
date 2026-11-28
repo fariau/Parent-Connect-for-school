@@ -540,8 +540,10 @@
       margin: 0 6px 14px 0
     }
 
+    /* FIXED: cream background now stays (background-color + layered images) so dark text is readable */
     .note {
-      background: linear-gradient(170deg, #f8ecdc, var(--cream));
+      background-color: #f8ecdc;
+      background-image: repeating-linear-gradient(45deg, rgba(106, 42, 75, .04) 0 2px, transparent 2px 4px), linear-gradient(170deg, #f8ecdc, #f4e6d3);
       color: #2a2028;
       border-radius: 22px;
       padding: clamp(18px, 3vw, 30px);
@@ -551,8 +553,7 @@
       margin: 6px 0 26px;
       max-width: 760px;
       font-size: clamp(1rem, 1.8vw, 1.15rem);
-      line-height: 1.65;
-      background-image: repeating-linear-gradient(45deg, rgba(106, 42, 75, .025) 0 2px, transparent 2px 4px)
+      line-height: 1.65
     }
 
     .note::before {
@@ -583,6 +584,11 @@
       white-space: pre-wrap;
       word-break: break-word;
       outline: none
+    }
+
+    .note .m,
+    .note .sj {
+      color: #2a2028
     }
 
     .note [contenteditable]:focus {
@@ -806,8 +812,8 @@
 
   <script>
     const $ = id => document.getElementById(id);
-    const esc = s => {const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML;};
-    function toast(m) {const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200);}
+    const esc = s => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
+    function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
     const SC = [['progress', 'Progress update', 'How a student is doing', 'Marks in Math went from 80% to 55% over the last two tests. A little daily practice at home would help.'],
     ['praise', 'Good news', 'Celebrate their effort', 'Improved a lot in reading this month and always helps classmates. We are very proud of the effort.'],
     ['absent', 'Absence concern', 'Attendance is irregular', 'Absent 4 days this week without notice. Missed lessons on fractions that need to be caught up.'],
@@ -817,50 +823,50 @@
     ['event', 'Event or notice', 'Trip, holiday, exams', 'School will be closed on Friday for a public holiday. Mid-term exams start on Monday 8 December.'],
     ['fee', 'Fee reminder', 'A polite nudge', 'This month fee is still pending. Please pay by the 10th. Contact the office if there is any difficulty.'],
     ['custom', 'Something else', 'Say it your way', '']];
-    let st = {type: '', student: '', parent: '', cls: '', phone: '', details: '', tone: 'Warm', channel: 'WhatsApp', length: 'Standard', lang: 'English', teacher: '', school: ''};
+    let st = { type: '', student: '', parent: '', cls: '', phone: '', details: '', tone: 'Warm', channel: 'WhatsApp', length: 'Standard', lang: 'English', teacher: '', school: '' };
     let step = 0, mode = 'wizard', cur = null, log = [];
-    try {Object.assign(st, JSON.parse(localStorage.getItem('pc_profile') || '{}'));} catch (e) { }
-    function loadLog() {try {log = JSON.parse(localStorage.getItem('pc_log') || '[]');} catch (e) {log = [];} if (!Array.isArray(log)) log = []; $('cnt').textContent = log.length;}
-    function saveLog() {try {localStorage.setItem('pc_log', JSON.stringify(log)); $('cnt').textContent = log.length; return true;} catch (e) {toast('Could not save in this browser.'); return false;} }
-    function saveProfile() {try {localStorage.setItem('pc_profile', JSON.stringify({teacher: st.teacher, school: st.school, tone: st.tone, channel: st.channel, length: st.length, lang: st.lang}));} catch (e) { } }
+    try { Object.assign(st, JSON.parse(localStorage.getItem('pc_profile') || '{}')); } catch (e) { }
+    function loadLog() { try { log = JSON.parse(localStorage.getItem('pc_log') || '[]'); } catch (e) { log = []; } if (!Array.isArray(log)) log = []; $('cnt').textContent = log.length; }
+    function saveLog() { try { localStorage.setItem('pc_log', JSON.stringify(log)); $('cnt').textContent = log.length; return true; } catch (e) { toast('Could not save in this browser.'); return false; } }
+    function saveProfile() { try { localStorage.setItem('pc_profile', JSON.stringify({ teacher: st.teacher, school: st.school, tone: st.tone, channel: st.channel, length: st.length, lang: st.lang })); } catch (e) { } }
 
     const choice = (k, list, cls = '') => `<div class="opts ${cls}" data-k="${k}">${list.map(([v, t, d], j) => `<button type="button" class="opt ${st[k] === v ? 'on' : ''}" data-v="${esc(v)}"><i>${'ABCDEFGHI'[j]}</i><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>`;
     const fld = (l, k, ph, extra = '') => `<div class="fld"><label>${l}</label><input class="big" data-k="${k}" placeholder="${ph}" value="${esc(st[k])}" autocomplete="off" ${extra}></div>`;
     const STEPS = [
-      {bg: '#5c2342', t: 'What is your message about?', s: 'Pick one. I will take it from there.', r: () => choice('type', SC.map(x => [x[0], x[1], x[2]]))},
-      {bg: '#2b2e3f', t: 'Who is it about?', s: 'Names stay in your browser and are never sent to the AI.', r: () => `<div class="fl">${fld('Student name', 'student', 'e.g. Ayesha')}${fld('Parent name (optional)', 'parent', 'e.g. Mr. Khan')}${fld('Class', 'cls', 'e.g. Class 6')}</div>`},
-      {bg: '#3f2242', t: 'What do you want to say?', s: 'Write the key facts. Short and simple is perfect.', r: () => `<textarea class="big" data-k="details" maxlength="600" placeholder="Type here…">${esc(st.details)}</textarea><button type="button" class="lnk" data-a="example">Show me an example</button>`},
-      {bg: '#6a2a4b', t: 'How should it sound?', s: 'You can always edit the words later.', r: () => `<p class="gl">Tone</p>${choice('tone', [['Warm', 'Warm'], ['Professional', 'Professional'], ['Firm but kind', 'Firm but kind']], 'sm')}<p class="gl">Length</p>${choice('length', [['Short', 'Short'], ['Standard', 'Standard']], 'sm')}`},
-      {bg: '#2e3144', t: 'Where will you send it?', s: 'The message is shaped to fit.', r: () => `<p class="gl">Send it as</p>${choice('channel', [['WhatsApp', 'WhatsApp'], ['Email', 'Email'], ['SMS', 'SMS'], ['Formal letter', 'Formal letter']], 'sm')}<p class="gl">Language</p>${choice('lang', [['English', 'English'], ['Urdu', 'اردو'], ['Roman Urdu', 'Roman Urdu']], 'sm')}`},
-      {bg: '#4d2140', t: 'Sign it, and you are done.', s: 'Saved on this device so you only type it once.', r: () => `<div class="fl">${fld('Your name', 'teacher', 'e.g. Ms. Faria')}${fld('School name', 'school', 'e.g. City School')}${fld('Parent phone (optional, for WhatsApp)', 'phone', 'e.g. 0300 1234567', 'inputmode="tel"')}</div>`}
+      { bg: '#5c2342', t: 'What is your message about?', s: 'Pick one. I will take it from there.', r: () => choice('type', SC.map(x => [x[0], x[1], x[2]])) },
+      { bg: '#2b2e3f', t: 'Who is it about?', s: 'Names stay in your browser and are never sent to the AI.', r: () => `<div class="fl">${fld('Student name', 'student', 'e.g. Ayesha')}${fld('Parent name (optional)', 'parent', 'e.g. Mr. Khan')}${fld('Class', 'cls', 'e.g. Class 6')}</div>` },
+      { bg: '#3f2242', t: 'What do you want to say?', s: 'Write the key facts. Short and simple is perfect.', r: () => `<textarea class="big" data-k="details" maxlength="600" placeholder="Type here…">${esc(st.details)}</textarea><button type="button" class="lnk" data-a="example">Show me an example</button>` },
+      { bg: '#6a2a4b', t: 'How should it sound?', s: 'You can always edit the words later.', r: () => `<p class="gl">Tone</p>${choice('tone', [['Warm', 'Warm'], ['Professional', 'Professional'], ['Firm but kind', 'Firm but kind']], 'sm')}<p class="gl">Length</p>${choice('length', [['Short', 'Short'], ['Standard', 'Standard']], 'sm')}` },
+      { bg: '#2e3144', t: 'Where will you send it?', s: 'The message is shaped to fit.', r: () => `<p class="gl">Send it as</p>${choice('channel', [['WhatsApp', 'WhatsApp'], ['Email', 'Email'], ['SMS', 'SMS'], ['Formal letter', 'Formal letter']], 'sm')}<p class="gl">Language</p>${choice('lang', [['English', 'English'], ['Urdu', 'اردو'], ['Roman Urdu', 'Roman Urdu']], 'sm')}` },
+      { bg: '#4d2140', t: 'Sign it, and you are done.', s: 'Saved on this device so you only type it once.', r: () => `<div class="fl">${fld('Your name', 'teacher', 'e.g. Ms. Faria')}${fld('School name', 'school', 'e.g. City School')}${fld('Parent phone (optional, for WhatsApp)', 'phone', 'e.g. 0300 1234567', 'inputmode="tel"')}</div>` }
     ];
     const POS = [[[-16, -20], [68, 60], [84, -6]], [[60, -24], [-12, 56], [42, 82]], [[-20, 50], [64, -14], [78, 58]], [[56, 38], [-16, -18], [18, 76]], [[-18, -14], [72, 50], [58, -18]], [[64, -18], [-14, 44], [30, 78]], [[-14, 58], [66, -12], [80, 46]]];
-    function stage(bg, i = 0) {document.documentElement.style.setProperty('--bg', bg); const P = POS[i % POS.length]; document.querySelectorAll('.c').forEach((el, j) => {el.style.transform = `translate(${P[j][0]}vw,${P[j][1]}vh)`;});}
+    function stage(bg, i = 0) { document.documentElement.style.setProperty('--bg', bg); const P = POS[i % POS.length]; document.querySelectorAll('.c').forEach((el, j) => { el.style.transform = `translate(${P[j][0]}vw,${P[j][1]}vh)`; }); }
     function showStep(i) {
       mode = 'wizard'; step = i; const S = STEPS[i]; stage(S.bg, i);
       $('prog').innerHTML = STEPS.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
       $('q').innerHTML = `<div class="in"><div class="num"><span>${i + 1} / ${STEPS.length}</span></div><h1 class="t">${S.t}</h1><p class="s">${S.s}</p>${S.r()}<p class="vm" id="vm"></p></div>`;
-      $('ft').style.display = ''; $('bk').disabled = i === 0; $('ok').textContent = i === STEPS.length - 1 ? 'Write my message  ✨' : 'OK  ✓';
+      $('ft').style.display = ''; $('bk').disabled = i === 0; $('ok').textContent = i === STEPS.length - 1 ? 'Write my message' : 'OK  ✓';
       $('hint').innerHTML = i === 2 ? 'press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>' : 'press <kbd>Enter ↵</kbd>';
       const f = $('q').querySelector('.big'); if (f && innerWidth > 700) setTimeout(() => f.focus(), 60);
     }
-    function invalid(msg) {const v = $('vm'); if (v) v.textContent = msg; const c = $('q').firstElementChild; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');}
+    function invalid(msg) { const v = $('vm'); if (v) v.textContent = msg; const c = $('q').firstElementChild; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
     function next() {
       if (step === 0 && !st.type) return invalid('Please pick one of the options.');
       if (step === 2 && st.details.trim().length < 10) return invalid('Add a few more words so I know what to say.');
       if (step < STEPS.length - 1) showStep(step + 1); else generate();
     }
-    function back() {if (mode === 'result') {showStep(STEPS.length - 1); return;} if (step > 0) showStep(step - 1);}
+    function back() { if (mode === 'result') { showStep(STEPS.length - 1); return; } if (step > 0) showStep(step - 1); }
 
-    const today = () => new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+    const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     const fill = t => String(t).replace(/\[Parent Name\]/g, st.parent.trim() || 'Parent').replace(/\[Student Name\]/g, st.student.trim() || 'your child').replace(/\[Teacher Name\]/g, st.teacher.trim() || '[Your Name]').replace(/\[School Name\]/g, st.school.trim() || '[School Name]').replace(/\[Date\]/g, today());
     async function generate() {
       mode = 'loading'; stage('#3f2242', 6); $('prog').innerHTML = STEPS.map(() => '<i class="on"></i>').join(''); $('ft').style.display = 'none';
       $('q').innerHTML = `<div class="in"><h1 class="t">Writing a kind message…</h1><div class="dots"><i></i><i></i><i></i></div><p class="s">This takes a few seconds.</p></div>`;
       try {
-        const r = await fetch('/api/message', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type: st.type, cls: st.cls.trim(), details: st.details.trim(), tone: st.tone, channel: st.channel, length: st.length, lang: st.lang})});
-        let d = {}; try {d = await r.json();} catch (_) { } if (!r.ok) throw new Error(d.error || 'Server error (' + r.status + ').');
-        cur = {type: st.type, channel: st.channel, lang: st.lang, parent: st.parent.trim(), student: st.student.trim(), subject: fill(d.subject || ''), message: fill(d.message)};
+        const r = await fetch('/api/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: st.type, cls: st.cls.trim(), details: st.details.trim(), tone: st.tone, channel: st.channel, length: st.length, lang: st.lang }) });
+        let d = {}; try { d = await r.json(); } catch (_) { } if (!r.ok) throw new Error(d.error || 'Server error (' + r.status + ').');
+        cur = { type: st.type, channel: st.channel, lang: st.lang, parent: st.parent.trim(), student: st.student.trim(), subject: fill(d.subject || ''), message: fill(d.message) };
         showResult();
       } catch (err) {
         mode = 'error'; stage('#6a2a4b', 3);
@@ -876,41 +882,41 @@
   <div class="note"${dir}>${cur.channel === 'Email' ? `<div class="sj" id="subj" contenteditable="true">${esc(cur.subject)}</div>` : ''}<div class="m" id="msg" contenteditable="true">${esc(cur.message)}</div></div>
   <div class="row"><button class="b d" data-a="copy">Copy</button>${cur.channel === 'Email' ? '<button class="b" data-a="mail">Open in email</button>' : '<button class="b" data-a="wa">Send on WhatsApp</button>'}<button class="b" data-a="save">Save</button><button class="b" data-a="retry">Try again</button><button class="b" data-a="again">New message</button></div>
   <p class="tip">Not quite right? Press “Try again”, or go back and change the tone.</p></div>`;
-      $('prog').innerHTML = STEPS.map(() => '<i class="on"></i>').join(''); window.scrollTo({top: 0, behavior: 'smooth'});
+      $('prog').innerHTML = STEPS.map(() => '<i class="on"></i>').join(''); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     const tx = el => String(el.innerText !== undefined ? el.innerText : el.textContent).trim();
-    function current() {const m = $('msg'), s = $('subj'); return {subject: s ? tx(s) : '', message: m ? tx(m) : ''};}
-    function waLink(text) {let p = (st.phone || '').replace(/[^\d+]/g, '').replace(/^\+/, ''); if (p.startsWith('00')) p = p.slice(2); else if (p.startsWith('0')) p = '92' + p.slice(1); return 'https://wa.me/' + (p.length >= 8 ? p : '') + '?text=' + encodeURIComponent(text);}
+    function current() { const m = $('msg'), s = $('subj'); return { subject: s ? tx(s) : '', message: m ? tx(m) : '' }; }
+    function waLink(text) { let p = (st.phone || '').replace(/[^\d+]/g, '').replace(/^\+/, ''); if (p.startsWith('00')) p = p.slice(2); else if (p.startsWith('0')) p = '92' + p.slice(1); return 'https://wa.me/' + (p.length >= 8 ? p : '') + '?text=' + encodeURIComponent(text); }
     function renderLog() {
       $('dl').innerHTML = log.length ? log.map(r => `<div class="li"><button data-a="openLog" data-id="${r.id}"><b>${esc(SC.find(s => s[0] === r.type)?.[1] || 'Message')}${r.student ? ' · ' + esc(r.student) : ''}</b><small>${esc(r.channel)} · ${esc(r.date)} · ${esc(r.message.slice(0, 60))}</small></button><button class="x" data-a="delLog" data-id="${r.id}" title="Delete">✕</button></div>`).join('') : '<div class="none">Saved messages will appear here.</div>';
     }
-    function drawer(open) {$('drawer').classList.toggle('open', open); $('scrim').classList.toggle('on', open); if (open) renderLog();}
+    function drawer(open) { $('drawer').classList.toggle('open', open); $('scrim').classList.toggle('on', open); if (open) renderLog(); }
 
-    document.addEventListener('input', e => {const k = e.target.dataset?.k; if (!k || e.target.classList.contains('opt')) return; st[k] = e.target.value; if (k === 'teacher' || k === 'school') saveProfile(); const v = $('vm'); if (v) v.textContent = '';});
+    document.addEventListener('input', e => { const k = e.target.dataset?.k; if (!k || e.target.classList.contains('opt')) return; st[k] = e.target.value; if (k === 'teacher' || k === 'school') saveProfile(); const v = $('vm'); if (v) v.textContent = ''; });
     document.addEventListener('keydown', e => {
       if (mode !== 'wizard' || $('drawer').classList.contains('open')) return;
       const ta = e.target.tagName === 'TEXTAREA';
-      if (e.key === 'Enter' && (!ta || e.ctrlKey || e.metaKey)) {e.preventDefault(); next(); return;}
-      if (step === 0 && !/INPUT|TEXTAREA/.test(e.target.tagName)) {const j = 'abcdefghi'.indexOf(e.key.toLowerCase()); if (j >= 0 && j < SC.length && e.key.length === 1) {st.type = SC[j][0]; showStep(0); setTimeout(next, 220);} }
+      if (e.key === 'Enter' && (!ta || e.ctrlKey || e.metaKey)) { e.preventDefault(); next(); return; }
+      if (step === 0 && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const j = 'abcdefghi'.indexOf(e.key.toLowerCase()); if (j >= 0 && j < SC.length && e.key.length === 1) { st.type = SC[j][0]; showStep(0); setTimeout(next, 220); } }
     });
     document.addEventListener('click', async e => {
       const op = e.target.closest('.opts .opt');
-      if (op && mode === 'wizard') {const g = op.parentElement; st[g.dataset.k] = op.dataset.v; g.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === op)); saveProfile(); const v = $('vm'); if (v) v.textContent = ''; if (step === 0) setTimeout(next, 260); return;}
+      if (op && mode === 'wizard') { const g = op.parentElement; st[g.dataset.k] = op.dataset.v; g.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === op)); saveProfile(); const v = $('vm'); if (v) v.textContent = ''; if (step === 0) setTimeout(next, 260); return; }
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
       if (a === 'next') next();
       else if (a === 'back') back();
-      else if (a === 'example') {const ex = SC.find(s => s[0] === st.type)?.[3] || ''; if (ex) {st.details = ex; document.querySelector('[data-k=details]').value = ex;} else toast('Write your own facts for this one.');}
+      else if (a === 'example') { const ex = SC.find(s => s[0] === st.type)?.[3] || ''; if (ex) { st.details = ex; document.querySelector('[data-k=details]').value = ex; } else toast('Write your own facts for this one.'); }
       else if (a === 'log') drawer(true);
       else if (a === 'close') drawer(false);
       else if (a === 'retry') generate();
       else if (a === 'edit') showStep(STEPS.length - 1);
-      else if (a === 'again') {st.details = ''; st.student = ''; st.parent = ''; st.cls = ''; st.type = ''; cur = null; showStep(0);}
-      else if (a === 'copy') {const c = current(); const t = (cur.channel === 'Email' && c.subject ? 'Subject: ' + c.subject + '\n\n' : '') + c.message; try {await navigator.clipboard.writeText(t); toast('Copied!');} catch (_) {toast('Could not copy. Select the text and copy it.');} }
+      else if (a === 'again') { st.details = ''; st.student = ''; st.parent = ''; st.cls = ''; st.type = ''; cur = null; showStep(0); }
+      else if (a === 'copy') { const c = current(); const t = (cur.channel === 'Email' && c.subject ? 'Subject: ' + c.subject + '\n\n' : '') + c.message; try { await navigator.clipboard.writeText(t); toast('Copied!'); } catch (_) { toast('Could not copy. Select the text and copy it.'); } }
       else if (a === 'wa') window.open(waLink(current().message), '_blank', 'noopener');
-      else if (a === 'mail') {const c = current(); window.location.href = 'mailto:?subject=' + encodeURIComponent(c.subject) + '&body=' + encodeURIComponent(c.message);}
-      else if (a === 'save') {const c = current(); log.unshift({id: Math.random().toString(36).slice(2, 9), type: cur.type, channel: cur.channel, lang: cur.lang, parent: cur.parent, student: cur.student, subject: c.subject, message: c.message, date: new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}); log = log.slice(0, 40); if (saveLog()) toast('Saved!');}
-      else if (a === 'openLog') {const r = log.find(x => x.id === b.dataset.id); if (r) {cur = {...r}; drawer(false); showResult();} }
-      else if (a === 'delLog') {log = log.filter(x => x.id !== b.dataset.id); saveLog(); renderLog();}
+      else if (a === 'mail') { const c = current(); window.location.href = 'mailto:?subject=' + encodeURIComponent(c.subject) + '&body=' + encodeURIComponent(c.message); }
+      else if (a === 'save') { const c = current(); log.unshift({ id: Math.random().toString(36).slice(2, 9), type: cur.type, channel: cur.channel, lang: cur.lang, parent: cur.parent, student: cur.student, subject: c.subject, message: c.message, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }); log = log.slice(0, 40); if (saveLog()) toast('Saved!'); }
+      else if (a === 'openLog') { const r = log.find(x => x.id === b.dataset.id); if (r) { cur = { ...r }; drawer(false); showResult(); } }
+      else if (a === 'delLog') { log = log.filter(x => x.id !== b.dataset.id); saveLog(); renderLog(); }
     });
     loadLog(); showStep(0);
   </script>
